@@ -185,20 +185,25 @@ function chart() { // lines are the road at each hour of the day, and the box is
 }
 
 var dragged // the hint has done its work
-let held // the day, the plot, and where in the box it was taken
+let held // the day and the row that the drag began in, and where in the box it was taken
 const under = e => FIRST + (e.clientX - held.left) / held.width * (LAST - FIRST)
-const move = e => {
-  const h = Math.min(Math.max(Math.round(under(e) - held.grip), FIRST), LATEST), t = hours.find(t => date(t) === held.day && hourOf(t) === h)
-  if (t && t !== leave && crossing(resort, t)) { dragged = true; leave = t; draw() }
+const move = e => { // sideways for another hour, up or down for another day
+  const row = held.free ? Math.round((e.clientY - held.y) / held.height) : 0, d = days[Math.min(Math.max(held.row + row, 0), days.length - 1)]
+  const h = Math.min(Math.max(Math.round(under(e) - held.grip), FIRST), LATEST), open = hours.filter(t => date(t) === d && crossing(resort, t))
+  const t = open.sort((a, b) => Math.abs(hourOf(a) - h) - Math.abs(hourOf(b) - h))[0]
+  if (!t || t === leave) return
+  const chart = $('chart'), answer = $('answer'), top = chart.getBoundingClientRect().top
+  dragged = true; leave = t; answer.style.minHeight = answer.offsetHeight + 'px'; draw(); scrollBy(0, chart.getBoundingClientRect().top - top) // the chart stays under the hand
 }
 $('chart').onpointerdown = e => {
   const p = e.target.closest('.plot'); if (!p || e.button) return
-  const r = p.getBoundingClientRect(); held = {left: r.left, width: r.width, day: p.dataset.day, grip: resort.drive / 120}
-  if (date(leave) === held.day && under(e) >= hourOf(leave) && under(e) <= hourOf(leave) + resort.drive / 60) held.grip = under(e) - hourOf(leave)
+  const r = p.getBoundingClientRect(), box = e.target.closest('.trip')
+  held = {left: r.left, width: r.width, row: days.indexOf(p.dataset.day), y: e.clientY, height: p.parentElement.getBoundingClientRect().height, grip: resort.drive / 120, free: box || e.pointerType === 'mouse'} // a finger beside the box scrolls the page
+  if (box) held.grip = under(e) - hourOf(leave)
   $('chart').setPointerCapture(e.pointerId); move(e)
 }
 $('chart').onpointermove = e => { if (held) move(e) }
-$('chart').onpointerup = $('chart').onpointercancel = () => { held = null }
+$('chart').onpointerup = $('chart').onpointercancel = () => { held = null; $('answer').style.minHeight = '' }
 
 function road() {
   const box = $('road'), ul = el('ul'), all = roads(resort)

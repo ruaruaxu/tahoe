@@ -36,7 +36,7 @@ button{font:inherit;background:none;border:0;padding:0;text-align:left;cursor:po
 .scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .scale .pick{font-weight:700}
 .say{padding-left:1.2em}
-.plot{position:relative;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.plot{position:relative;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .line{position:absolute;z-index:1;top:1.45em;bottom:0;border-left:1px solid #000;pointer-events:none;left:calc(var(--name) + (100% - var(--name) - var(--say))*var(--at))}
 /* the trip: the same line as in the chart, with a stop at every step */
 /* the map behind the page says the same as the chart */
@@ -62,7 +62,7 @@ i.clear{background:#00e}
 i.snow{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 0 50%/9px 4px repeat-x}
 .plot em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;background:#fff;padding-right:.3em;white-space:nowrap}
 .say{text-align:right;padding:0}.on>:first-child,.on>.say{font-weight:700}
-.plot .trip{position:absolute;z-index:2;top:50%;transform:translateY(-50%);height:1.45em;border:1.5px solid #00e;background:#dde5ff;color:#00e;font-size:.95em;line-height:calc(1.45em - 3px);white-space:nowrap;overflow:hidden;cursor:grab}
+.plot .trip{position:absolute;z-index:2;top:50%;transform:translateY(-50%);height:1.45em;border:1.5px solid #00e;background:#dde5ff;color:#00e;font-size:.95em;line-height:calc(1.45em - 3px);white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none}
 .trip span{padding-left:.4em}.plot .trip i{top:0;height:100%;background:radial-gradient(circle,#00e 1.5px,transparent 2px) 0 0/7px 7px #fff}
 .key{margin-top:1.2em}.key i{display:inline-block;width:2.6em;height:4px;vertical-align:middle;margin-right:.35em}.key span{display:inline-block;margin-right:1.4em}
 table{border-collapse:collapse;width:100%}
@@ -116,6 +116,6 @@ footer p:last-child{margin-bottom:0}footer{margin-top:2.5em}
 </footer>
 <!-- raise the number whenever tahoe.js changes, so that browsers do not keep the old one -->
 <script src="map.js?v=1"></script>
-<script src="tahoe.js?v=4"></script>
+<script src="tahoe.js?v=5"></script>
 </body>
 </html>
