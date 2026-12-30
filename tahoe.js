@@ -193,6 +193,7 @@ async function load() {
   $('day').onchange = () => { const same = hours.filter(t => date(t) === $('day').value && crossing(resort, t)); leave = same.find(t => hourOf(t) >= hourOf(leave)) ?? same.at(-1); draw() }
   $('hour').onchange = () => { leave = +$('hour').value; draw() }
   resort = RESORTS[0]; leave = suggest(resort)
+  matchMedia('(max-width:700px)').onchange = draw // the scale has fewer hours on a phone
   $('checked').textContent = `Loaded at ${clock(now)} from the latest reports.`
   draw()
 }
