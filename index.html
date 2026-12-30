@@ -10,7 +10,7 @@
 :root{--f:clamp(17px,1.02vw,20px);--name:calc(var(--f)*5.6);--say:calc(var(--f)*6.4)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0 auto;width:min(1000px,100vw - 40px);padding:calc(var(--f)*5) 0 calc(var(--f)*4);position:relative;background:#fff;color:#000;font:var(--f)/1.45 "Times New Roman",Times,serif;text-wrap:pretty}
+body{margin:0 auto;width:min(1000px,100vw - 40px);padding:calc(var(--f)*5) 0 calc(var(--f)*1.2);position:relative;background:#fff;color:#000;font:var(--f)/1.45 "Times New Roman",Times,serif;text-wrap:pretty}
 a,a:visited,select,button{color:#00e;text-decoration:none}
 a:hover,button:hover{text-decoration:underline}
 /* the same box as on wenruixu.com */
@@ -20,7 +20,7 @@ h1{font-size:2em;line-height:1.15;margin:0 0 .4em}
 h2{font-size:1.25em;line-height:1.3;margin:2.2em 0 .5em}
 p{margin:0 0 .7em}
 .small{font-size:.85em}
-select{font:inherit;background:none;border:0;border-bottom:1px solid #00e;border-radius:0;padding:0;margin:0;cursor:pointer;appearance:none;-webkit-appearance:none;line-height:1.15;field-sizing:content}
+select{font:inherit;border:0;border-bottom:1px solid #00e;border-radius:0;padding:0 .72em 0 0;margin:0;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2300e' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right .02em top 58%/.5em;appearance:none;-webkit-appearance:none;line-height:1.15;field-sizing:content}
 button{font:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 :focus-visible{outline:2px solid #00e;outline-offset:3px}
 #ask{font-size:1.25em;line-height:1.6;margin-bottom:.5em}
@@ -40,13 +40,12 @@ button{font:inherit;background:none;border:0;padding:0;text-align:left;cursor:po
 .line{position:absolute;z-index:1;top:1.45em;bottom:0;border-left:1px solid #000;pointer-events:none;left:calc(var(--name) + (100% - var(--name) - var(--say))*var(--at))}
 /* the trip: the same line as in the chart, with a stop at every step */
 /* the map behind the page says the same as the chart */
-body{pointer-events:none}body>*{pointer-events:auto} /* the mouse reaches the map through the margins */
 body{text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.plot b,.trip{text-shadow:none}
 #map{position:fixed;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
 #map path{fill:none;stroke-linejoin:round;stroke-linecap:round}#map path{vector-effect:non-scaling-stroke}.shore{stroke:#ccc;stroke-width:1}
-#map a{cursor:pointer}#map text{fill:#000;stroke:#fff;paint-order:stroke}
-.go{stroke:#c3ccff;stroke-width:5}.gap{stroke:#fff;stroke-width:8}.dot{stroke:#c3ccff;stroke-width:6;stroke-dasharray:0 11}.stormy .go{stroke:#bbb;stroke-width:1.5}
-#map circle{fill:#fff;stroke:#bbb;vector-effect:non-scaling-stroke}#map .me circle{fill:#c3ccff;stroke:#c3ccff}#map a text{display:none}#map a:hover text{display:block}#map a:hover circle{stroke:#00e;stroke-width:3}
+#map text{fill:#000;stroke:#fff;paint-order:stroke}
+.go{stroke:#d6d6d6;stroke-width:4}.gap{stroke:#fff;stroke-width:8}.dot{stroke:#c8c8c8;stroke-width:5;stroke-dasharray:0 11}.stormy .go{stroke:#bbb;stroke-width:1.5}
+#map circle{fill:#fff;stroke:#bbb;vector-effect:non-scaling-stroke}#map .me circle{fill:#bbb;stroke:#bbb}#map a text{display:none}#map .hi text{display:block}#map .hi circle{stroke:#00e;stroke-width:3}
 #trip{list-style:none;margin:5.6em 0 1.2em;padding:0;--tail:calc(var(--f)*11.5);container-type:inline-size;height:7.8em;position:relative}#trip.flat{margin-top:3.4em;height:9.2em}
 #trip i{position:absolute;top:0;height:4px;left:0;width:calc(100cqw - var(--tail));background:#00e}
 #trip.stormy i{height:0;top:2px;background:none;border-top:1px solid #000}
@@ -57,6 +56,7 @@ body{text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.plot b,.trip{text-shado
 #trip .end div{width:var(--tail)}#trip div{white-space:nowrap}#trip .end div{white-space:normal}
 #trip .over div{position:absolute;bottom:.7em;transform:translateX(-50%);text-align:center;padding:0;line-height:1.3}
 .plot{height:2em;background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 20%)}
+.plot.busy::before{content:"";position:absolute;top:0;bottom:0;left:var(--from);width:calc(var(--to) - var(--from));background:#00000014}.key .busy{height:1.1em;background:#00000014;vertical-align:-.2em}
 .plot i{position:absolute;top:calc(50% - 2px);height:4px}
 i.clear{background:#00e}
 i.snow{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 0 50%/9px 4px repeat-x}
@@ -71,8 +71,8 @@ td,th{padding:.22em 0}thead th{border-bottom:1px solid #000}
 .on th,.on td{font-weight:700}
 #road ul{margin:0 0 .7em;padding:0;list-style:none}#road li{margin-bottom:.3em}
 details{margin-bottom:.7em}summary{color:#00e;cursor:pointer;width:fit-content}summary:hover{text-decoration:underline}details ul{margin:.5em 0 0;padding-left:1.2em}details li{margin-bottom:.25em}
-footer{margin-top:2.5em}
-@media(max-width:700px){#trip.flat{height:auto;margin-top:1.3em}#trip{container-type:normal;height:auto;margin:1.3em 0 2em}#trip i{display:none}
+footer p:last-child{margin-bottom:0}footer{margin-top:2.5em}
+@media(max-width:700px){#map{position:absolute;inset:auto;left:-20px;width:100vw;overflow:hidden}#trip.flat{height:auto;margin-top:1.3em}#trip{container-type:normal;height:auto;margin:1.3em 0 2em}#trip i{display:none}
  #trip li{position:relative;left:0;padding:0 0 .8em 1.1em}#trip div,#trip .over div,#trip .end div{position:static;transform:none;text-align:left;line-height:1.45;white-space:normal;width:auto;padding:0;display:grid;grid-template-columns:calc(var(--f)*5) 1fr}
  #trip div>*{grid-column:2}#trip div>:first-child{grid-column:1;grid-row:1}
  #trip li::before{left:-5px;top:.75em;width:14px;height:0;border-left:0;border-top:2px solid #000}
@@ -91,7 +91,8 @@ footer{margin-top:2.5em}
 
 <svg id="map" role="img" aria-label="Map of the drive from Berkeley to the resort"></svg>
 <div id="chart"></div>
-<p class="small key"><span><i class="clear"></i>no chains</span><span><i class="snow"></i>chains likely on the mountain</span><span>no line: storm warning</span></p>
+<p class="small key"><span><i class="clear"></i>no chains</span><span><i class="snow"></i>chains likely on the mountain</span><span>no line: storm warning</span><span><i class="busy"></i>usually busy</span></p>
+<p class="small">Driving home on Sunday, leave before noon or after 6 PM.</p>
 
 <h2>Chain control right now</h2>
 <div id="road"></div>
@@ -101,19 +102,20 @@ footer{margin-top:2.5em}
 <table id="snow"></table>
 
 <footer class="small">
-<details><summary>How are chains estimated?</summary>
+<details><summary>How are chains and busy hours estimated?</summary>
 <ul>
 <li>We found no official forecast of chain control, so this page makes a simple estimate. It follows your drive past up to ten places on the road, each with its own height and forecast.</li>
 <li>Chains are likely at a place if half an inch of snow or more is forecast there in the six hours before you pass.</li>
 <li>In one storm, on December 30, 2026, the estimate found the right start of chain control on US-50. It started about 5 minutes too late on I-80 and 16 minutes too late on SR-88, so be ready for chains a little earlier.</li>
 <li>The advice follows <a href="https://dot.ca.gov/travel/winter-driving-tips/chain-controls">Caltrans R-2</a>. Cars with 4WD and snow tires on all four wheels carry chains, and other cars put them on. Caltrans decides on the day.</li>
 <li>The map and the drive times use <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Drive times are for an empty road, without traffic, stops or chain control.</li>
+<li>Busy hours are what ski guides usually advise against, not live traffic: Friday from <a href="https://blog.hovr.app/how-to-get-to-lake-tahoe-from-the-bay-area/">noon to 8 PM</a> on the way up, and Sunday from <a href="https://jjtombli.wixsite.com/skeeliners2020/travel-tips">noon to 6 PM</a> on the way home.</li>
 <li>Forecasts come from the <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service</a>, mostly in six-hour steps. Closures and chain control right now come from <a href="https://cwwp2.dot.ca.gov/">Caltrans</a>.</li>
 </ul></details>
 <p><span id="checked"></span> Check <a href="https://quickmap.dot.ca.gov/">QuickMap</a> before you go.</p>
 </footer>
 <!-- raise the number whenever tahoe.js changes, so that browsers do not keep the old one -->
 <script src="map.js?v=1"></script>
-<script src="tahoe.js?v=3"></script>
+<script src="tahoe.js?v=4"></script>
 </body>
 </html>

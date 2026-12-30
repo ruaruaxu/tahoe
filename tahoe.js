@@ -88,6 +88,9 @@ function suggest(r) {
 
 const chainsEnd = c => c.chains.at(-1) === resort.path.at(-1) ? resort.drive : Math.max(c.chains.at(-1)[2], c.chains[0][2] + 5) // minutes from Berkeley
 
+const BUSY = [12, 20] // Friday hours that ski guides tell people not to leave in
+const friday = d => part(Date.parse(d + 'T20:00Z'), {weekday: 'short'}) === 'Fri'
+
 function answer() {
   const box = $('answer'), run = clearRun(resort), c = crossing(resort, leave), shut = leave - now < 24 * HOUR ? roads(resort).filter(x => x.closed.length || x.held.length) : []
   const first = c.chains[0], last = c.chains.at(-1), lead = el('p'), bold = el('b')
@@ -95,6 +98,7 @@ function answer() {
     c.warning ? `${c.warning} on ${resort.pass.name}. Better to wait.` : !first ? 'No chains expected.' : `Chains likely ${first === last ? `at ${first[0]}` : `from ${first[0]} to ${last[0]}`}. ${gear('R-2')}${$('car').value === '4' ? ', and have snow tires on all four wheels' : ''}.`].join(' ')
   lead.append(bold)
   if (c.state !== 'clear') lead.append(run ? ` The first drive without chains is ${dayName(date(run[0]))}, leaving ${run[0] === run[1] ? 'at ' + clock(run[0]) : `between ${clock(run[0])} and ${clock(run[1])}`}.` : ' No drive in the next week looks free of chains.')
+  if (friday(date(leave)) && hourOf(leave) >= BUSY[0] && hourOf(leave) < BUSY[1]) lead.append(' Friday afternoon is the busiest time to drive up.')
 
   const arrive = leave + resort.drive * 6e4, nine = nineAM(date(hourOf(arrive) < 12 ? arrive : arrive + 24 * HOUR)) // an afternoon arrival skis the next morning
   const fresh = Math.round(inches(grids[resort.grid].snow, nine - 24 * HOUR, nine))
@@ -119,6 +123,8 @@ function answer() {
 const NS = 'http://www.w3.org/2000/svg', svg = (tag, o, ...inside) => { const e = document.createElementNS(NS, tag); for (const k in o) e.setAttribute(k, o[k]); e.append(...inside); return e }
 function map() { // the drive, dotted where the line below it is dotted
   const m = $('map'), c = crossing(resort, leave), go = svg('path', {class: 'go', d: MAP.route[resort.name]})
+  const trip = $('trip'), phone = innerWidth <= 700 // on a phone the map lies under the trip and scrolls away with it
+  m.style.top = phone ? trip.offsetTop + 'px' : ''; m.style.height = phone ? trip.offsetHeight + 'px' : ''
   m.setAttribute('viewBox', `0 0 ${MAP.w} ${MAP.h}`)
   const u = 1 / (m.getScreenCTM()?.a || 1) // one pixel, in the units of the map
   m.setAttribute('class', c.warning ? 'stormy' : '')
@@ -132,9 +138,14 @@ function map() { // the drive, dotted where the line below it is dotted
   const home = go.getPointAtLength(0); m.append(svg('circle', {cx: home.x, cy: home.y, r: 7 * u}))
   for (const r of [...RESORTS.filter(r => r !== resort), resort]) { // the other resorts are a click away
     const [x, y] = MAP.route[r.name].match(/[\d.]+ [\d.]+$/)[0].split(' ').map(Number), a = svg('a', {class: r === resort ? 'me' : '', 'aria-label': r.name}, svg('circle', {cx: x, cy: y, r: 7 * u}), svg('text', {x: x - 12 * u, y: y + 5 * u, 'font-size': 15 * u, 'stroke-width': 4 * u, 'text-anchor': 'end'}, r.name))
-    a.onclick = () => { resort = r; leave = suggest(r); draw() }; m.append(a)
+    a.resort = r; m.append(a)
   }
 }
+// The map lies under the page, so the mouse looks for a resort through the text. A finger does not, or it would hit one by accident.
+const pointed = e => e.pointerType === 'mouse' && !held && !e.target.closest('a,button,select,summary,.plot') && [...document.querySelectorAll('#map a')].find(a => {
+  const r = a.firstChild.getBoundingClientRect(); return Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY) < 11 })
+onpointermove = e => { const on = pointed(e); for (const a of document.querySelectorAll('#map a')) a.classList.toggle('hi', a === on); document.body.style.cursor = on ? 'pointer' : '' }
+onclick = e => { const a = pointed(e); if (a) { resort = a.resort; leave = suggest(resort); draw() } }
 
 function chart() { // lines are the road at each hour of the day, and the box is the drive
   const box = $('chart'), x = h => (h - FIRST) / (LAST - FIRST) * 100, narrow = innerWidth <= 700
@@ -161,12 +172,13 @@ function chart() { // lines are the road at each hour of the day, and the box is
     if (date(leave) === d) {
       const trip = el('b', undefined, 'trip'), first = c.chains[0]; row.classList.add('on')
       trip.style.left = x(from) + '%'; trip.style.width = x(to) - x(from) + '%'
-      trip.append(el('span', `${resort.drive / 60 | 0} h ${Math.round(resort.drive % 60 / 5) * 5} min`))
+      trip.append(el('span', `${resort.drive / 60 | 0}h ${Math.round(resort.drive % 60 / 5) * 5}m`))
       if (first && !c.warning) { const dots = el('i'); dots.style.left = first[2] / resort.drive * 100 + '%'; dots.style.width = (chainsEnd(c) - first[2]) / resort.drive * 100 + '%'; trip.append(dots) }
       plot.append(trip)
     }
     plot.setAttribute('role', 'img'); plot.setAttribute('aria-label', runs.map(r => `${r.from}:00 to ${r.to}:00 ${r.state === 'snow' ? 'chains likely' : r.state === 'clear' ? 'no chains' : r.state}`).join(', '))
     plot.dataset.day = d
+    if (friday(d)) { plot.classList.add('busy'); plot.style.setProperty('--from', x(BUSY[0]) + '%'); plot.style.setProperty('--to', x(BUSY[1]) + '%') }
     const nine = nineAM(d), fresh = d === days[0] ? '' : `${Math.round(inches(grids[resort.grid].snow, nine - 24 * HOUR, nine))} in`
     row.append(label, plot, el('span', fresh, 'say')); box.append(row)
   }
