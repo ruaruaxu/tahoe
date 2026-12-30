@@ -92,9 +92,12 @@ function answer() {
 
 function chart() {
   const box = $('chart'), x = h => (h - FIRST) / (LAST - FIRST) * 100
-  const scale = el('div', undefined, 'scale small'), marks = el('div')
-  for (let h = FIRST; h <= LAST; h += 3) { const s = el('span', `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`); s.style.left = x(h) + '%'; marks.append(s) }
-  scale.append(el('span'), marks); scale.firstChild.style.position = 'static'
+  const marks = el('div'), scale = el('div', undefined, 'scale small'), chosen = hourOf(leave)
+  const narrow = innerWidth <= 700
+  for (let h = FIRST; h <= LAST - (narrow ? 1 : 0); h += narrow ? 6 : 3) if (Math.abs(h - chosen) > (narrow ? 3.2 : 1.7)) { const s = el('span', `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`); s.style.left = x(h) + '%'; marks.append(s) }
+  const pick = el('span', clock(leave), 'pick'); pick.style.left = x(chosen) + '%'; marks.append(pick)
+  const head = el('div', undefined, 'say'); head.append(el('span', 'New snow', 'long'), el('span', 'Snow', 'short')); for (const s of head.children) { s.style.position = 'static'; s.style.transform = 'none' }
+  scale.append(el('b'), marks, head)
   box.replaceChildren(scale)
   for (const d of days) {
     const row = el('div', undefined, 'row'), plot = el('div', undefined, 'plot'), label = el('span')
@@ -114,14 +117,22 @@ function chart() {
       plot.append(e)
     }
     plot.setAttribute('role', 'img'); plot.setAttribute('aria-label', runs.map(r => `${r.from}:00 to ${r.to}:00 ${r.key}`).join(', '))
-    if (date(leave) === d) { plot.classList.add('on'); plot.style.setProperty('--at', x(hourOf(leave)) + '%') }
-    plot.onclick = e => {
-      const b = plot.getBoundingClientRect(), h = FIRST + Math.floor((e.clientX - b.left) / b.width * (LAST - FIRST)), t = mine.find(t => hourOf(t) === h)
-      if (t && crossing(resort, t)) { leave = t; draw() }
-    }
-    row.append(label, plot); box.append(row)
+    if (date(leave) === d) { row.classList.add('on'); plot.style.setProperty('--at', x(chosen) / 100) }
+    plot.dataset.day = d
+    const nine = nineAM(d), fresh = d === days[0] ? '' : `${Math.round(inches(grids[resort.grid].snow, nine - 24 * HOUR, nine))} in`
+    row.append(label, plot, el('span', fresh, 'say')); box.append(row)
   }
 }
+
+let held // the day and the plot, while a finger or the mouse is down
+const move = e => {
+  const h = Math.min(Math.max(FIRST + Math.floor((e.clientX - held.left) / held.width * (LAST - FIRST)), FIRST), LAST - 1)
+  const t = hours.find(t => date(t) === held.day && hourOf(t) === h)
+  if (t && t !== leave && crossing(resort, t)) { leave = t; draw() }
+}
+$('chart').onpointerdown = e => { const p = e.target.closest('.plot'); if (p) { const r = p.getBoundingClientRect(); held = {left: r.left, width: r.width, day: p.dataset.day}; move(e) } }
+addEventListener('pointermove', e => { if (held) move(e) })
+addEventListener('pointerup', () => { held = null }); addEventListener('pointercancel', () => { held = null })
 
 function road() {
   const box = $('road'), ul = el('ul'), all = roads(resort), rules = [...new Set(all.map(r => r.rule).filter(Boolean))]
