@@ -81,13 +81,16 @@ function answer() {
     : `The first clear drive is ${dayName(date(run[0]))}, leaving ${run[0] === run[1] ? 'at ' + clock(run[0]) : `between ${clock(run[0])} and ${clock(run[1])}`}.`
   bold.textContent = `${closedNow} ${best}`.trim(); lead.append(bold)
   const arrive = leave + resort.drive * 6e4, nine = nineAM(date(hourOf(arrive) < 12 ? arrive : arrive + 24 * HOUR)) // an afternoon arrival skis the next morning
-  const pass = c.warning ? `under a ${c.warning}` : c.rate >= .05 ? `with about ${c.rate.toFixed(1)} inches of snow an hour` : c.rate > 0 ? 'with a trace of snow' : 'with no snow'
   const fresh = Math.round(inches(grids[resort.grid].snow, nine - 24 * HOUR, nine))
-  const text = el('p', `Leaving ${dayName(date(leave))} at ${clock(leave)}, you would cross ${resort.pass.name} around ${about(c.when)} ${pass} and gusts of ${Math.round(c.gust)} mph, and reach ${resort.name} around ${about(arrive)}. `)
-  if (date(nine) !== date(now)) text.append(`For skiing ${dayName(date(nine)).replace(/^(?=[A-Z])/, 'on ')}, the forecast is ${fresh} ${fresh === 1 ? 'inch' : 'inches'} of new snow in the 24 hours before 9 AM. `)
-  text.append(link('Lifts and trails', resort.lifts))
-  if (c.warning) text.append(el('b', ' Better to wait.'))
-  box.replaceChildren(lead, text)
+  const snowing = c.warning || (c.rate >= .05 ? `${c.rate.toFixed(1)} in of snow an hour` : c.rate > 0 ? 'a trace of snow' : 'no snow')
+  const trip = el('ol'); trip.id = 'trip'; trip.className = c.state
+  const stop = (time, place, ...notes) => { const li = el('li'); li.append(el('b', time), el('b', place), ...notes); trip.append(li) }
+  stop(clock(leave), 'Leave Berkeley', el('span', cap(dayName(date(leave)))))
+  stop(about(c.when), resort.pass.name, el('span', cap(snowing)), el('span', `Gusts of ${Math.round(c.gust)} mph`))
+  stop(about(arrive), resort.name, link('Lifts and trails', resort.lifts))
+  if (date(nine) !== date(now)) stop('By 9 AM', `${fresh} in of new snow`, el('span', `${cap(dayName(date(nine)))}, over 24 hours`))
+  if (c.warning) bold.append(' Better to wait.')
+  box.replaceChildren(lead, trip)
 }
 
 function chart() {
