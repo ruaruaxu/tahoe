@@ -25,7 +25,12 @@ button{font:inherit;background:none;border:0;padding:0;text-align:left;cursor:po
 :focus-visible{outline:2px solid #00e;outline-offset:3px}
 #ask{font-size:1.25em;line-height:1.6;margin-bottom:.5em}
 /* the chart: names, time, and what the chosen time means */
-#chart{position:relative;margin-top:1.4em}
+#chart{position:relative;margin-top:3em}
+/* the same hint as "Drag the ocean" on wenruixu.com, over the box until it has been dragged once */
+.scale .pull{z-index:3;bottom:1.45em;left:clamp(4.6em,var(--x),100% - 4.6em);font-size:1.18em;pointer-events:none}.pull u{display:inline-block;text-decoration:none;color:#00e;animation:nudge 1.2s ease-in-out infinite alternate}.pull u:first-child{--d:-1}
+@keyframes nudge{to{transform:translateX(calc(var(--d,1)*.25em))}}
+@media(prefers-reduced-motion:reduce){.pull u{animation:none}}
+
 .scale,.row{display:grid;grid-template-columns:var(--name) 1fr var(--say);align-items:center}
 .scale div{position:relative;height:1.7em}
 .scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -34,34 +39,45 @@ button{font:inherit;background:none;border:0;padding:0;text-align:left;cursor:po
 .plot{position:relative;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .line{position:absolute;z-index:1;top:1.45em;bottom:0;border-left:1px solid #000;pointer-events:none;left:calc(var(--name) + (100% - var(--name) - var(--say))*var(--at))}
 /* the trip: the same line as in the chart, with a stop at every step */
-#trip{list-style:none;margin:1.3em 0 2em;padding:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;position:relative}
-#trip::before{content:"";position:absolute;left:0;right:0;top:0;height:4px}
-#trip.clear{background:none}#trip.clear::before{background:#00e}
-#trip.snow{background:none}#trip.snow::before{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 0 50%/9px 4px repeat-x}
-#trip.warn::before{border-top:1px solid #000;top:2px}
-#trip li{position:relative;padding:.75em .8em 0 0}
-#trip li::before{content:"";position:absolute;left:0;top:-5px;height:14px;border-left:2px solid #000}
-#trip li>*{display:block}#trip b:first-child{font-size:1.25em;line-height:1.3}
-.plot{height:2em;background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px calc(100%/18*3))}
+/* the map behind the page says the same as the chart */
+body{text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.plot b,.trip{text-shadow:none}
+#map{position:fixed;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+#map path{fill:none;stroke-linejoin:round;stroke-linecap:round}#map path{vector-effect:non-scaling-stroke}.shore{stroke:#ccc;stroke-width:1}
+#map a{cursor:pointer}#map text{fill:#000;stroke:#fff;paint-order:stroke}
+.go{stroke:#c3ccff;stroke-width:5}.gap{stroke:#fff;stroke-width:8}.dot{stroke:#c3ccff;stroke-width:6;stroke-dasharray:0 11}.stormy .go{stroke:#bbb;stroke-width:1.5}
+#map circle{fill:#fff;stroke:#bbb;vector-effect:non-scaling-stroke}#map .me circle{fill:#c3ccff;stroke:#c3ccff}#map a text{display:none}#map a:hover text{display:block}#map a:hover circle{stroke:#00e;stroke-width:3}
+#trip{list-style:none;margin:5.6em 0 1.2em;padding:0;--tail:calc(var(--f)*11.5);container-type:inline-size;height:7.8em;position:relative}#trip.flat{margin-top:3.4em;height:9.2em}
+#trip i{position:absolute;top:0;height:4px;left:0;width:calc(100cqw - var(--tail));background:#00e}
+#trip.stormy i{height:0;top:2px;background:none;border-top:1px solid #000}
+#trip .dots{left:calc((100cqw - var(--tail))*var(--p));width:calc((100cqw - var(--tail))*var(--w));background:radial-gradient(circle,#00e 1.6px,transparent 2px) 0 50%/9px 4px repeat-x #fff}
+#trip li{position:absolute;top:0;left:calc((100cqw - var(--tail))*var(--p))}
+#trip li::before{content:"";position:absolute;z-index:1;left:0;top:-5px;height:14px;border-left:2px solid #000}
+#trip div{padding-top:.75em}#trip div>*{display:block}#trip div>:first-child{font-size:1.25em;line-height:1.3}
+#trip .end div{width:var(--tail)}#trip div{white-space:nowrap}#trip .end div{white-space:normal}
+#trip .over div{position:absolute;bottom:.7em;transform:translateX(-50%);text-align:center;padding:0;line-height:1.3}
+.plot{height:2em;background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 20%)}
 .plot i{position:absolute;top:calc(50% - 2px);height:4px}
-.clear{background:#00e}
-.snow{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 0 50%/9px 4px repeat-x}
+i.clear{background:#00e}
+i.snow{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 0 50%/9px 4px repeat-x}
 .plot em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;background:#fff;padding-right:.3em;white-space:nowrap}
 .say{text-align:right;padding:0}.on>:first-child,.on>.say{font-weight:700}
-.on .plot::after{content:"";position:absolute;top:0;bottom:0;left:calc(100%*var(--at));border-left:2px solid #000}
+.plot .trip{position:absolute;z-index:2;top:50%;transform:translateY(-50%);height:1.45em;border:1.5px solid #00e;background:#dde5ff;color:#00e;font-size:.95em;line-height:calc(1.45em - 3px);white-space:nowrap;overflow:hidden;cursor:grab}
+.trip span{padding-left:.4em}.plot .trip i{top:0;height:100%;background:radial-gradient(circle,#00e 1.5px,transparent 2px) 0 0/7px 7px #fff}
 .key{margin-top:1.2em}.key i{display:inline-block;width:2.6em;height:4px;vertical-align:middle;margin-right:.35em}.key span{display:inline-block;margin-right:1.4em}
 table{border-collapse:collapse;width:100%}
 th{font-weight:400;text-align:left}td,thead th+th{text-align:right;width:10.5%}
 td,th{padding:.22em 0}thead th{border-bottom:1px solid #000}
 .on th,.on td{font-weight:700}
 #road ul{margin:0 0 .7em;padding:0;list-style:none}#road li{margin-bottom:.3em}
+details{margin-bottom:.7em}summary{color:#00e;cursor:pointer;width:fit-content}summary:hover{text-decoration:underline}details ul{margin:.5em 0 0;padding-left:1.2em}details li{margin-bottom:.25em}
 footer{margin-top:2.5em}
-@media(max-width:700px){#trip{grid-template-columns:1fr;gap:.7em}#trip::before{right:auto;bottom:0;width:4px;height:auto}
- #trip.snow::before{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 50% 0/4px 9px repeat-y}#trip.warn::before{border-top:0;border-left:1px solid #000;top:0;left:1px}
- #trip li{display:grid;grid-template-columns:calc(var(--f)*5) 1fr;padding:0 0 0 1.1em}#trip li>*{grid-column:2}#trip b:first-child{grid-column:1;grid-row:1}
+@media(max-width:700px){#trip.flat{height:auto;margin-top:1.3em}#trip{container-type:normal;height:auto;margin:1.3em 0 2em}#trip i{display:none}
+ #trip li{position:relative;left:0;padding:0 0 .8em 1.1em}#trip div,#trip .over div,#trip .end div{position:static;transform:none;text-align:left;line-height:1.45;white-space:normal;width:auto;padding:0;display:grid;grid-template-columns:calc(var(--f)*5) 1fr}
+ #trip div>*{grid-column:2}#trip div>:first-child{grid-column:1;grid-row:1}
  #trip li::before{left:-5px;top:.75em;width:14px;height:0;border-left:0;border-top:2px solid #000}
- :root{--name:calc(var(--f)*2.5);--say:calc(var(--f)*2.6)}
- .long{display:none}td,thead th+th{width:9.5%}thead th{font-size:.85em}}
+ #trip li:not(.end)::after{content:"";position:absolute;left:0;top:.75em;bottom:-.75em;width:4px;background:#00e}
+ #trip .snow:not(.end)::after{background:radial-gradient(circle,#00e 1.6px,transparent 2px) 50% 0/4px 9px repeat-y}#trip .warn:not(.end)::after{left:1px;width:0;background:none;border-left:1px solid #000}
+ :root{--name:calc(var(--f)*2.5);--say:calc(var(--f)*2.6)}.long,.trip span{display:none}td,thead th+th{width:9.5%}thead th{font-size:.85em}}
 @media(min-width:701px){.short{display:none}}
 </style>
 </head>
@@ -69,13 +85,14 @@ footer{margin-top:2.5em}
 <a id="home" class="small" href="https://wenruixu.com/">[Back to Wenrui Xu]</a>
 <nav id="other"><a href="../tennis/">[<span aria-hidden="true">🎾</span> Tennis]</a></nav>
 <h1>When to leave Berkeley for Tahoe</h1>
-<p id="ask">I want to ski at <select id="resort" aria-label="Resort"></select> and leave <select id="day" aria-label="Day"></select> at <select id="hour" aria-label="Departure time"></select>.</p>
+<p id="ask">I want to ski at <select id="resort" aria-label="Resort"></select> and leave <select id="day" aria-label="Day"></select> at <select id="hour" aria-label="Departure time"></select> in a <select id="car" aria-label="Car"><option value="4">4WD car</option><option value="2">2WD car</option></select>.</p>
 <div id="answer" aria-live="polite"><p>Loading the forecast and the roads…</p></div>
 
+<svg id="map" role="img" aria-label="Map of the drive from Berkeley to the resort"></svg>
 <div id="chart"></div>
-<p class="small key"><span><i class="clear"></i>clear pass</span><span><i class="snow"></i>snow on the pass</span><span>no line: storm warning</span><span>Drag to change the time you leave.</span></p>
+<p class="small key"><span><i class="clear"></i>no chains</span><span><i class="snow"></i>chains likely on the mountain</span><span>no line: storm warning</span></p>
 
-<h2>The road right now</h2>
+<h2>Chain control right now</h2>
 <div id="road"></div>
 
 <h2>New snow at every resort</h2>
@@ -83,10 +100,19 @@ footer{margin-top:2.5em}
 <table id="snow"></table>
 
 <footer class="small">
-<p id="checked"></p>
-<p>Forecasts come from the <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service</a> and roads from <a href="https://cwwp2.dot.ca.gov/">Caltrans</a>. Drive times leave out traffic, stops and chain control. Check <a href="https://quickmap.dot.ca.gov/">QuickMap</a> before you go.</p>
+<details><summary>How are chains estimated?</summary>
+<ul>
+<li>We found no official forecast of chain control, so this page makes a simple estimate. It follows your drive past up to ten places on the road, each with its own height and forecast.</li>
+<li>Chains are likely at a place if half an inch of snow or more is forecast there in the six hours before you pass.</li>
+<li>In one storm, on December 30, 2026, the estimate found the right start of chain control on US-50. It started about 5 minutes too late on I-80 and 16 minutes too late on SR-88, so be ready for chains a little earlier.</li>
+<li>The advice follows <a href="https://dot.ca.gov/travel/winter-driving-tips/chain-controls">Caltrans R-2</a>. Cars with 4WD and snow tires on all four wheels carry chains, and other cars put them on. Caltrans decides on the day.</li>
+<li>The map and the drive times use <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Drive times are for an empty road, without traffic, stops or chain control.</li>
+<li>Forecasts come from the <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service</a>, mostly in six-hour steps. Closures and chain control right now come from <a href="https://cwwp2.dot.ca.gov/">Caltrans</a>.</li>
+</ul></details>
+<p><span id="checked"></span> Check <a href="https://quickmap.dot.ca.gov/">QuickMap</a> before you go.</p>
 </footer>
 <!-- raise the number whenever tahoe.js changes, so that browsers do not keep the old one -->
-<script src="tahoe.js?v=2"></script>
+<script src="map.js?v=1"></script>
+<script src="tahoe.js?v=3"></script>
 </body>
 </html>
